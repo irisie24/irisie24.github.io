@@ -1,0 +1,980 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Aditi Roy — Portfolio</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Mono:ital,wght@0,400;0,700;1,400&family=Syne:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0810;
+    --bg2: #110c1a;
+    --bg3: #180f22;
+    --teal: #b57bee;
+    --teal-dim: rgba(181,123,238,0.15);
+    --teal-glow: rgba(181,123,238,0.45);
+    --amber: #d8b4fe;
+    --text: #d4c8e8;
+    --text-dim: #7a6a8a;
+    --border: rgba(181,123,238,0.2);
+    --mono: 'Space Mono', monospace;
+    --display: 'Syne', sans-serif;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--mono);
+    font-size: 14px;
+    line-height: 1.7;
+    overflow-x: hidden;
+  }
+
+  /* ── CIRCUIT CANVAS ── */
+  #circuit-canvas {
+    position: fixed;
+    top: 0; left: 0;
+    width: 100%; height: 100%;
+    opacity: 0.07;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  /* ── NOISE OVERLAY ── */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='1'/%3E%3C/svg%3E");
+    opacity: 0.025;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  /* ── NAV ── */
+  nav {
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    z-index: 100;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 1.2rem 4rem;
+    background: rgba(8,12,16,0.85);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--border);
+  }
+
+  .nav-logo {
+    font-family: var(--display);
+    font-weight: 800;
+    font-size: 1.1rem;
+    color: var(--teal);
+    letter-spacing: 0.05em;
+    text-decoration: none;
+  }
+
+  .nav-links { display: flex; gap: 2.5rem; list-style: none; }
+  .nav-links a {
+    color: var(--text-dim);
+    text-decoration: none;
+    font-size: 0.75rem;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    transition: color 0.2s;
+  }
+  .nav-links a:hover { color: var(--teal); }
+
+  /* ── WRAPPER ── */
+  .wrapper {
+    position: relative;
+    z-index: 1;
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 0 2.5rem;
+  }
+
+  /* ── HERO ── */
+  #hero {
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    padding-top: 80px;
+  }
+
+  .hero-inner {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 4rem;
+    align-items: center;
+  }
+
+  .hero-tag {
+    font-size: 0.7rem;
+    letter-spacing: 0.25em;
+    text-transform: uppercase;
+    color: var(--teal);
+    margin-bottom: 1.2rem;
+    opacity: 0;
+    animation: fadeUp 0.6s 0.2s ease forwards;
+  }
+
+  .hero-name {
+    font-family: var(--display);
+    font-size: clamp(2.8rem, 5vw, 4.5rem);
+    font-weight: 800;
+    line-height: 1.05;
+    color: #fff;
+    opacity: 0;
+    animation: fadeUp 0.6s 0.35s ease forwards;
+  }
+
+  .hero-name span { color: var(--teal); }
+
+  .hero-desc {
+    margin-top: 1.4rem;
+    color: var(--text-dim);
+    font-size: 0.85rem;
+    max-width: 420px;
+    opacity: 0;
+    animation: fadeUp 0.6s 0.5s ease forwards;
+  }
+
+  .hero-cta {
+    margin-top: 2.5rem;
+    display: flex;
+    gap: 1rem;
+    flex-wrap: wrap;
+    opacity: 0;
+    animation: fadeUp 0.6s 0.65s ease forwards;
+  }
+
+  .btn {
+    display: inline-block;
+    padding: 0.7rem 1.6rem;
+    font-family: var(--mono);
+    font-size: 0.75rem;
+    letter-spacing: 0.1em;
+    text-decoration: none;
+    border-radius: 2px;
+    transition: all 0.2s;
+    cursor: pointer;
+    border: none;
+  }
+
+  .btn-primary {
+    background: var(--teal);
+    color: #080c10;
+    font-weight: 700;
+  }
+  .btn-primary:hover {
+    background: #fff;
+    box-shadow: 0 0 30px var(--teal-glow);
+  }
+
+  .btn-outline {
+    background: transparent;
+    color: var(--teal);
+    border: 1px solid var(--teal);
+  }
+  .btn-outline:hover {
+    background: var(--teal-dim);
+    box-shadow: 0 0 20px var(--teal-glow);
+  }
+
+  /* Hero visual */
+  .hero-visual {
+    display: flex;
+    justify-content: flex-end;
+    opacity: 0;
+    animation: fadeIn 1s 0.7s ease forwards;
+  }
+
+  .chip-card {
+    width: 280px;
+    height: 320px;
+    background: var(--bg3);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    position: relative;
+    overflow: hidden;
+    box-shadow: 0 0 60px rgba(0,229,192,0.08);
+  }
+
+  .chip-card::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(135deg, var(--teal-dim) 0%, transparent 60%);
+  }
+
+  .chip-card-inner {
+    position: absolute;
+    inset: 20px;
+    border: 1px solid rgba(0,229,192,0.25);
+    border-radius: 2px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 0.6rem;
+  }
+
+  .chip-icon {
+    font-size: 3rem;
+    filter: drop-shadow(0 0 12px var(--teal));
+  }
+
+  .chip-text {
+    font-size: 0.65rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--teal);
+  }
+
+  .chip-lines {
+    position: absolute;
+    bottom: 0; left: 0; right: 0;
+    height: 80px;
+    opacity: 0.3;
+  }
+
+  .status-dot {
+    display: inline-block;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--teal);
+    box-shadow: 0 0 8px var(--teal);
+    animation: pulse 2s infinite;
+  }
+
+  .status-line {
+    font-size: 0.65rem;
+    letter-spacing: 0.1em;
+    color: var(--text-dim);
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  /* ── SECTIONS ── */
+  section {
+    padding: 6rem 0;
+    position: relative;
+    z-index: 1;
+  }
+
+  .section-header {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    margin-bottom: 3rem;
+  }
+
+  .section-num {
+    font-size: 0.65rem;
+    letter-spacing: 0.2em;
+    color: var(--teal);
+    opacity: 0.7;
+  }
+
+  .section-title {
+    font-family: var(--display);
+    font-size: clamp(1.6rem, 3vw, 2.2rem);
+    font-weight: 800;
+    color: #fff;
+  }
+
+  .section-line {
+    flex: 1;
+    height: 1px;
+    background: var(--border);
+    max-width: 200px;
+  }
+
+  /* ── ABOUT ── */
+  .about-grid {
+    display: grid;
+    grid-template-columns: 1.4fr 1fr;
+    gap: 4rem;
+    align-items: start;
+  }
+
+  .about-text p {
+    color: var(--text-dim);
+    font-size: 0.88rem;
+    margin-bottom: 1rem;
+    line-height: 1.9;
+  }
+
+  .about-text p strong { color: var(--teal); font-weight: 400; }
+
+  .about-stats {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1px;
+    background: var(--border);
+    border: 1px solid var(--border);
+  }
+
+  .stat-box {
+    background: var(--bg2);
+    padding: 1.5rem;
+    text-align: center;
+  }
+
+  .stat-num {
+    font-family: var(--display);
+    font-size: 2rem;
+    font-weight: 800;
+    color: var(--teal);
+    display: block;
+  }
+
+  .stat-label {
+    font-size: 0.62rem;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--text-dim);
+    margin-top: 0.3rem;
+  }
+
+  /* ── SKILLS ── */
+  .skills-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 1.5rem;
+  }
+
+  .skill-group {
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    padding: 1.8rem;
+    border-radius: 2px;
+    transition: border-color 0.2s, box-shadow 0.2s;
+  }
+
+  .skill-group:hover {
+    border-color: var(--teal);
+    box-shadow: 0 0 20px rgba(0,229,192,0.06);
+  }
+
+  .skill-group-title {
+    font-size: 0.65rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--teal);
+    margin-bottom: 1.2rem;
+  }
+
+  .skill-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+
+  .tag {
+    background: var(--teal-dim);
+    color: var(--teal);
+    border: 1px solid rgba(0,229,192,0.3);
+    padding: 0.3rem 0.8rem;
+    font-size: 0.72rem;
+    border-radius: 2px;
+    letter-spacing: 0.05em;
+  }
+
+  /* ── PROJECTS ── */
+  .projects-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 1.5rem;
+  }
+
+  .project-card {
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    padding: 2rem;
+    border-radius: 2px;
+    position: relative;
+    overflow: hidden;
+    transition: border-color 0.3s, transform 0.3s;
+    cursor: default;
+  }
+
+  .project-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 2px;
+    background: linear-gradient(90deg, var(--teal), transparent);
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform 0.3s;
+  }
+
+  .project-card:hover::before { transform: scaleX(1); }
+  .project-card:hover {
+    border-color: rgba(0,229,192,0.4);
+    transform: translateY(-3px);
+  }
+
+  .project-emoji { font-size: 2rem; margin-bottom: 1rem; display: block; }
+
+  .project-title {
+    font-family: var(--display);
+    font-size: 1.05rem;
+    font-weight: 700;
+    color: #fff;
+    margin-bottom: 0.6rem;
+  }
+
+  .project-desc {
+    color: var(--text-dim);
+    font-size: 0.8rem;
+    line-height: 1.8;
+    margin-bottom: 1.2rem;
+  }
+
+  .project-period {
+    font-size: 0.65rem;
+    letter-spacing: 0.15em;
+    color: var(--teal);
+    text-transform: uppercase;
+  }
+
+  /* ── EXPERIENCE ── */
+  .exp-list { display: flex; flex-direction: column; gap: 0; }
+
+  .exp-item {
+    display: grid;
+    grid-template-columns: 180px 1fr;
+    gap: 2rem;
+    padding: 2rem 0;
+    border-bottom: 1px solid var(--border);
+    position: relative;
+  }
+
+  .exp-item:last-child { border-bottom: none; }
+
+  .exp-item::before {
+    content: '';
+    position: absolute;
+    left: 180px;
+    top: 0; bottom: 0;
+    width: 1px;
+    background: var(--border);
+  }
+
+  .exp-date {
+    font-size: 0.68rem;
+    letter-spacing: 0.12em;
+    color: var(--teal);
+    text-transform: uppercase;
+    padding-top: 0.2rem;
+  }
+
+  .exp-content { padding-left: 2rem; }
+
+  .exp-role {
+    font-family: var(--display);
+    font-size: 1rem;
+    font-weight: 700;
+    color: #fff;
+    margin-bottom: 0.2rem;
+  }
+
+  .exp-company {
+    font-size: 0.75rem;
+    color: var(--amber);
+    margin-bottom: 0.8rem;
+    letter-spacing: 0.05em;
+  }
+
+  .exp-desc {
+    color: var(--text-dim);
+    font-size: 0.8rem;
+    line-height: 1.8;
+  }
+
+  /* ── CONTACT ── */
+  .contact-inner {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 4rem;
+    align-items: center;
+  }
+
+  .contact-text h3 {
+    font-family: var(--display);
+    font-size: 1.8rem;
+    font-weight: 800;
+    color: #fff;
+    margin-bottom: 1rem;
+  }
+
+  .contact-text p {
+    color: var(--text-dim);
+    font-size: 0.82rem;
+    line-height: 1.9;
+  }
+
+  .contact-links {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+  }
+
+  .contact-link {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    padding: 1rem 1.4rem;
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    text-decoration: none;
+    transition: border-color 0.2s, background 0.2s;
+    border-radius: 2px;
+  }
+
+  .contact-link:hover {
+    border-color: var(--teal);
+    background: var(--teal-dim);
+  }
+
+  .contact-link-icon { font-size: 1.1rem; }
+
+  .contact-link-info {}
+  .contact-link-label {
+    display: block;
+    font-size: 0.62rem;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--text-dim);
+  }
+  .contact-link-value {
+    display: block;
+    font-size: 0.78rem;
+    color: var(--teal);
+  }
+
+  /* ── FOOTER ── */
+  footer {
+    border-top: 1px solid var(--border);
+    padding: 2rem 0;
+    text-align: center;
+    font-size: 0.68rem;
+    color: var(--text-dim);
+    letter-spacing: 0.1em;
+    position: relative;
+    z-index: 1;
+  }
+
+  /* ── ANIMATIONS ── */
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(20px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  @keyframes fadeIn {
+    from { opacity: 0; }
+    to   { opacity: 1; }
+  }
+
+  @keyframes pulse {
+    0%, 100% { opacity: 1; }
+    50%       { opacity: 0.3; }
+  }
+
+  @keyframes blink {
+    0%, 100% { opacity: 1; }
+    50%       { opacity: 0; }
+  }
+
+  .cursor { animation: blink 1s step-end infinite; }
+
+  /* ── SCROLL REVEAL ── */
+  .reveal {
+    opacity: 0;
+    transform: translateY(24px);
+    transition: opacity 0.6s ease, transform 0.6s ease;
+  }
+  .reveal.visible {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  /* ── RESPONSIVE ── */
+  @media (max-width: 768px) {
+    nav { padding: 1rem 1.5rem; }
+    .nav-links { display: none; }
+    .wrapper { padding: 0 1.5rem; }
+    .hero-inner { grid-template-columns: 1fr; }
+    .hero-visual { display: none; }
+    .about-grid, .contact-inner { grid-template-columns: 1fr; }
+    .exp-item { grid-template-columns: 1fr; }
+    .exp-item::before { display: none; }
+    .exp-content { padding-left: 0; }
+  }
+</style>
+</head>
+<body>
+
+<canvas id="circuit-canvas"></canvas>
+
+<!-- NAV -->
+<nav>
+  <a class="nav-logo" href="#hero">AR</a>
+  <ul class="nav-links">
+    <li><a href="#about">About</a></li>
+    <li><a href="#skills">Skills</a></li>
+    <li><a href="#projects">Projects</a></li>
+    <li><a href="#experience">Experience</a></li>
+    <li><a href="#contact">Contact</a></li>
+  </ul>
+</nav>
+
+<!-- HERO -->
+<section id="hero">
+  <div class="wrapper">
+    <div class="hero-inner">
+      <div class="hero-left">
+        <div class="hero-tag">// Electronics · IoT · Embedded Systems</div>
+        <h1 class="hero-name">Aditi<br><span>Roy</span><span class="cursor">_</span></h1>
+        <p class="hero-desc">
+          4th-year B.Tech student at KIIT University, building firmware, wearables,
+          and autonomous systems at the edge of hardware and intelligence.
+        </p>
+        <div class="hero-cta">
+          <a href="#projects" class="btn btn-primary">View Projects</a>
+          <a href="https://www.linkedin.com/in/aditi-roy-596496225/" target="_blank" class="btn btn-outline">LinkedIn</a>
+        </div>
+      </div>
+      <div class="hero-visual">
+        <div class="chip-card">
+          <div class="chip-card-inner">
+            <span class="chip-icon">⚙️</span>
+            <span class="chip-text">Embedded Systems</span>
+            <div style="margin-top:1rem; display:flex; flex-direction:column; gap:0.5rem; align-items:center;">
+              <div class="status-line"><span class="status-dot"></span> STM32 · ESP32 · Arduino</div>
+              <div class="status-line"><span class="status-dot" style="background:#7c3aed;box-shadow:0 0 8px #7c3aed;animation-delay:0.5s"></span> LoRa · IoT · RTOS</div>
+              <div class="status-line"><span class="status-dot" style="animation-delay:1s"></span> C · Python · GIT</div>
+            </div>
+          </div>
+          <svg class="chip-lines" viewBox="0 0 280 80" xmlns="http://www.w3.org/2000/svg">
+            <polyline points="0,20 40,20 50,10 80,10" fill="none" stroke="#b57bee" stroke-width="1"/>
+            <polyline points="0,40 30,40 40,30 100,30" fill="none" stroke="#b57bee" stroke-width="1"/>
+            <polyline points="0,60 20,60 30,50 70,50" fill="none" stroke="#b57bee" stroke-width="1"/>
+            <polyline points="280,15 240,15 230,25 190,25" fill="none" stroke="#b57bee" stroke-width="1"/>
+            <polyline points="280,40 250,40 240,50 200,50" fill="none" stroke="#b57bee" stroke-width="1"/>
+          </svg>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ABOUT -->
+<section id="about">
+  <div class="wrapper">
+    <div class="section-header reveal">
+      <span class="section-num">01</span>
+      <h2 class="section-title">About</h2>
+      <div class="section-line"></div>
+    </div>
+    <div class="about-grid reveal">
+      <div class="about-text">
+        <p>I'm an <strong>Electronics & Telecommunication Engineering</strong> student at KIIT Deemed University, Bhubaneswar (graduating 2027), with deep interest in <strong>IoT, firmware development, and embedded intelligence</strong>.</p>
+        <p>My work spans LoRa communication modules on STM32, autonomous rovers, and wearable environmental sensors — I love building systems that bridge the physical and digital worlds.</p>
+        <p>I've also had the opportunity to participate in a <strong>Global Immersion Program at the National University of Singapore</strong>, exploring AI-powered analytics alongside international faculty.</p>
+        <p>Outside of engineering, I'm a <strong>digital artist at Kraftovity</strong> and an active MUN delegate — proof that circuits and creativity can coexist.</p>
+      </div>
+      <div class="about-stats">
+        <div class="stat-box">
+          <span class="stat-num">3</span>
+          <div class="stat-label">Projects Built</div>
+        </div>
+        <div class="stat-box">
+          <span class="stat-num">3</span>
+          <div class="stat-label">Internships</div>
+        </div>
+        <div class="stat-box">
+          <span class="stat-num">5</span>
+          <div class="stat-label">MCU Platforms</div>
+        </div>
+        <div class="stat-box">
+          <span class="stat-num">2027</span>
+          <div class="stat-label">Graduating</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SKILLS -->
+<section id="skills">
+  <div class="wrapper">
+    <div class="section-header reveal">
+      <span class="section-num">02</span>
+      <h2 class="section-title">Skills</h2>
+      <div class="section-line"></div>
+    </div>
+    <div class="skills-grid">
+      <div class="skill-group reveal">
+        <div class="skill-group-title">// Languages</div>
+        <div class="skill-tags">
+          <span class="tag">C</span>
+          <span class="tag">Python</span>
+        </div>
+      </div>
+      <div class="skill-group reveal">
+        <div class="skill-group-title">// Hardware &amp; Microcontrollers</div>
+        <div class="skill-tags">
+          <span class="tag">STM32</span>
+          <span class="tag">ESP32</span>
+          <span class="tag">Arduino UNO</span>
+          <span class="tag">ATMega328</span>
+          <span class="tag">8051</span>
+        </div>
+      </div>
+      <div class="skill-group reveal">
+        <div class="skill-group-title">// Tools &amp; IDEs</div>
+        <div class="skill-tags">
+          <span class="tag">Linux</span>
+          <span class="tag">Git</span>
+          <span class="tag">VS Code</span>
+          <span class="tag">STM32CubeIDE</span>
+          <span class="tag">Keil C IDE</span>
+        </div>
+      </div>
+      <div class="skill-group reveal">
+        <div class="skill-group-title">// Protocols &amp; Domains</div>
+        <div class="skill-tags">
+          <span class="tag">LoRa</span>
+          <span class="tag">IoT</span>
+          <span class="tag">Firmware Dev</span>
+          <span class="tag">Embedded Systems</span>
+          <span class="tag">Sensor Integration</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- PROJECTS -->
+<section id="projects">
+  <div class="wrapper">
+    <div class="section-header reveal">
+      <span class="section-num">03</span>
+      <h2 class="section-title">Projects</h2>
+      <div class="section-line"></div>
+    </div>
+    <div class="projects-grid">
+      <div class="project-card reveal">
+        <span class="project-emoji">🌬️</span>
+        <div class="project-title">Wearable AQI Tracker</div>
+        <div class="project-desc">
+          A wearable embedded device for real-time Air Quality Index monitoring using environmental sensors. Designed for personal environmental awareness with compact, low-power hardware.
+        </div>
+        <div class="project-period">Jan 2026 – Apr 2026</div>
+      </div>
+      <div class="project-card reveal">
+        <span class="project-emoji">🤖</span>
+        <div class="project-title">Autonomous Industrial Rover</div>
+        <div class="project-desc">
+          A self-navigating rover with intelligent predictive routing algorithms, built for industrial environments. Integrates sensor fusion and decision-making for obstacle avoidance and path planning.
+        </div>
+        <div class="project-period">Nov 2025 – Mar 2026</div>
+      </div>
+      <div class="project-card reveal">
+        <span class="project-emoji">🌿</span>
+        <div class="project-title">Smart Plant Monitoring System</div>
+        <div class="project-desc">
+          Sensor-based automated monitoring and watering system for indoor plants. Uses soil moisture and ambient sensors with microcontroller logic to maintain optimal plant conditions autonomously.
+        </div>
+        <div class="project-period">Oct 2024 – Nov 2024</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- EXPERIENCE -->
+<section id="experience">
+  <div class="wrapper">
+    <div class="section-header reveal">
+      <span class="section-num">04</span>
+      <h2 class="section-title">Experience</h2>
+      <div class="section-line"></div>
+    </div>
+    <div class="exp-list">
+      <div class="exp-item reveal">
+        <div class="exp-date">June 2025</div>
+        <div class="exp-content">
+          <div class="exp-role">Global Immersion Program</div>
+          <div class="exp-company">National University of Singapore</div>
+          <div class="exp-desc">
+            Attended in-person sessions on AI concepts, applications, and case studies with international faculty. Participated in business case exercises on AI-powered analytics.
+          </div>
+        </div>
+      </div>
+      <div class="exp-item reveal">
+        <div class="exp-date">May – Jun 2025</div>
+        <div class="exp-content">
+          <div class="exp-role">Firmware Development Intern</div>
+          <div class="exp-company">Mindteck Ltd. · Bangalore</div>
+          <div class="exp-desc">
+            Developed firmware in C for LoRa communication modules deployed on STM32 boards, working with wireless data transmission and real-time embedded software.
+          </div>
+        </div>
+      </div>
+      <div class="exp-item reveal">
+        <div class="exp-date">Oct – Dec 2024</div>
+        <div class="exp-content">
+          <div class="exp-role">Embedded Systems Development Intern</div>
+          <div class="exp-company">EduSkills Foundation</div>
+          <div class="exp-desc">
+            Performed firmware development for small microcontroller boards, building a strong foundation in low-level programming and hardware interfacing.
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CONTACT -->
+<section id="contact">
+  <div class="wrapper">
+    <div class="section-header reveal">
+      <span class="section-num">05</span>
+      <h2 class="section-title">Contact</h2>
+      <div class="section-line"></div>
+    </div>
+    <div class="contact-inner reveal">
+      <div class="contact-text">
+        <h3>Let's build<br>something together.</h3>
+        <p>
+          Open to internships, research collaborations, or just a conversation about embedded systems, IoT, or any cool tech project. I'm always happy to connect.
+        </p>
+      </div>
+      <div class="contact-links">
+        <a class="contact-link" href="mailto:aditi.roy.24.08@gmail.com">
+          <span class="contact-link-icon">✉️</span>
+          <div class="contact-link-info">
+            <span class="contact-link-label">Email</span>
+            <span class="contact-link-value">aditi.roy.24.08@gmail.com</span>
+          </div>
+        </a>
+        <a class="contact-link" href="https://www.linkedin.com/in/aditi-roy-596496225/" target="_blank">
+          <span class="contact-link-icon">💼</span>
+          <div class="contact-link-info">
+            <span class="contact-link-label">LinkedIn</span>
+            <span class="contact-link-value">aditi-roy-596496225</span>
+          </div>
+        </a>
+        <a class="contact-link" href="https://github.com/YOUR_GITHUB_USERNAME" target="_blank">
+          <span class="contact-link-icon">🐙</span>
+          <div class="contact-link-info">
+            <span class="contact-link-label">GitHub</span>
+            <span class="contact-link-value">your-github-username</span>
+          </div>
+        </a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrapper">
+    <span>© 2025 Aditi Roy &nbsp;·&nbsp; Kolkata, India &nbsp;·&nbsp; Built with ♥ and soldering iron</span>
+  </div>
+</footer>
+
+<script>
+// ── CIRCUIT CANVAS ──
+const canvas = document.getElementById('circuit-canvas');
+const ctx = canvas.getContext('2d');
+let W, H, nodes = [], lines = [];
+
+function resize() {
+  W = canvas.width = window.innerWidth;
+  H = canvas.height = window.innerHeight;
+  buildCircuit();
+}
+
+function buildCircuit() {
+  nodes = []; lines = [];
+  const cols = Math.floor(W / 80);
+  const rows = Math.floor(H / 80);
+  for (let r = 0; r < rows; r++) {
+    for (let c = 0; c < cols; c++) {
+      if (Math.random() > 0.55) {
+        nodes.push({
+          x: c * 80 + 40 + (Math.random() - 0.5) * 20,
+          y: r * 80 + 40 + (Math.random() - 0.5) * 20
+        });
+      }
+    }
+  }
+  // Connect close nodes with L-shaped traces
+  for (let i = 0; i < nodes.length; i++) {
+    for (let j = i + 1; j < nodes.length; j++) {
+      const dx = nodes[j].x - nodes[i].x;
+      const dy = nodes[j].y - nodes[i].y;
+      const dist = Math.sqrt(dx * dx + dy * dy);
+      if (dist < 140 && Math.random() > 0.5) {
+        lines.push([nodes[i], nodes[j]]);
+      }
+    }
+  }
+}
+
+function drawCircuit() {
+  ctx.clearRect(0, 0, W, H);
+  ctx.strokeStyle = '#b57bee';
+  ctx.lineWidth = 1;
+
+  // Lines (L-shaped traces)
+  lines.forEach(([a, b]) => {
+    ctx.beginPath();
+    ctx.moveTo(a.x, a.y);
+    // 50/50 horizontal-first or vertical-first
+    if (Math.abs(b.x - a.x) > Math.abs(b.y - a.y)) {
+      ctx.lineTo(b.x, a.y);
+    } else {
+      ctx.lineTo(a.x, b.y);
+    }
+    ctx.lineTo(b.x, b.y);
+    ctx.stroke();
+  });
+
+  // Nodes
+  nodes.forEach(n => {
+    ctx.beginPath();
+    ctx.arc(n.x, n.y, 2.5, 0, Math.PI * 2);
+    ctx.fillStyle = '#b57bee';
+    ctx.fill();
+  });
+}
+
+window.addEventListener('resize', () => { resize(); drawCircuit(); });
+resize();
+drawCircuit();
+
+// ── SCROLL REVEAL ──
+const reveals = document.querySelectorAll('.reveal');
+const observer = new IntersectionObserver((entries) => {
+  entries.forEach(e => {
+    if (e.isIntersecting) {
+      e.target.classList.add('visible');
+    }
+  });
+}, { threshold: 0.12 });
+reveals.forEach(el => observer.observe(el));
+</script>
+</body>
+</html>
