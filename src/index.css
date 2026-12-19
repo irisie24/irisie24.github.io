@@ -135,8 +135,26 @@
   );
 }
 
+/* Desktop fine-pointer custom star-inside-ring cursor */
+@media (hover: hover) and (pointer: fine) {
+  html.custom-star-cursor,
+  html.custom-star-cursor * {
+    cursor: none !important;
+  }
+
+  html.custom-star-cursor input:not([type='checkbox']):not([type='radio']):not([type='submit']):not([type='button']),
+  html.custom-star-cursor textarea {
+    cursor: text !important;
+  }
+}
+
 /* Respect prefers-reduced-motion across all CSS animations & effects */
 @media (prefers-reduced-motion: reduce) {
+  html.custom-star-cursor,
+  html.custom-star-cursor * {
+    cursor: auto !important;
+  }
+
   *,
   *::before,
   *::after {

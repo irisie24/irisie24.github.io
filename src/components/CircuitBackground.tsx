@@ -252,6 +252,10 @@ export function CircuitBackground({ isDark }: CircuitBackgroundProps) {
     let waveY = height * 0.52;
     let smoothPtrX = width * 0.5;
     let smoothPtrY = height * 0.52;
+    let prevPtrX = width * 0.5;
+    let prevPtrY = height * 0.52;
+    let flowVx = 0;
+    let flowVy = 0;
 
     const setWaveformAttr = (active: boolean) => {
       const nextVal = active ? 'true' : 'false';
@@ -437,121 +441,157 @@ export function CircuitBackground({ isDark }: CircuitBackgroundProps) {
     const drawBackgroundWaveform = (tSec: number, scrollOffset: number) => {
       const targetAlpha =
         !prefersReduced && !isCoarsePointer && hoveredOutsidePills ? 1 : 0;
-      waveAlpha += (targetAlpha - waveAlpha) * 0.085;
+      waveAlpha += (targetAlpha - waveAlpha) * 0.065;
 
-      if (waveAlpha < 0.012) return;
+      if (waveAlpha < 0.01) return;
 
-      smoothPtrX += (pointerX - smoothPtrX) * 0.12;
-      smoothPtrY += (pointerY - smoothPtrY) * 0.12;
-      const clampedY = Math.max(height * 0.14, Math.min(height * 0.86, smoothPtrY));
-      waveY += (clampedY - waveY) * 0.075;
+      // Track smooth pointer position & gentle hydrodynamic flow velocity
+      const dx = pointerX - prevPtrX;
+      const dy = pointerY - prevPtrY;
+      prevPtrX = pointerX;
+      prevPtrY = pointerY;
+      flowVx = flowVx * 0.88 + Math.max(-28, Math.min(28, dx)) * 0.12;
+      flowVy = flowVy * 0.88 + Math.max(-28, Math.min(28, dy)) * 0.12;
+
+      smoothPtrX += (pointerX - smoothPtrX) * 0.095;
+      smoothPtrY += (pointerY - smoothPtrY) * 0.095;
+      const clampedY = Math.max(height * 0.18, Math.min(height * 0.82, smoothPtrY));
+      waveY += (clampedY - waveY) * 0.045;
 
       const nx = Math.max(0, Math.min(1, smoothPtrX / Math.max(1, width)));
-      const scrollPhase = scrollOffset * 0.004;
-      const samples = 160;
+      const scrollDrift = scrollOffset * 0.0028;
+      const segments = 96;
+
+      // Three interwoven silk/signal threads drifting organically like filaments in water
+      const threads = [
+        {
+          // Primary soft-violet / lavender silk strand
+          yOffset: -10,
+          slope: -height * 0.11,
+          speed: 0.42,
+          phase: 0.4,
+          amp1: 48,
+          amp2: 26,
+          amp3: 11,
+          freq1: 1.25,
+          freq2: 2.35,
+          freq3: 4.15,
+          pullScale: 0.52,
+          lineWidth: 1.55,
+          color: isDark
+            ? `rgba(218, 191, 255, ${(0.5 * waveAlpha).toFixed(3)})`
+            : `rgba(144, 122, 214, ${(0.44 * waveAlpha).toFixed(3)})`,
+          midColor: isDark
+            ? `rgba(182, 152, 238, ${(0.34 * waveAlpha).toFixed(3)})`
+            : `rgba(144, 122, 214, ${(0.28 * waveAlpha).toFixed(3)})`,
+        },
+        {
+          // Secondary pale-lavender buoyant filament
+          yOffset: 24,
+          slope: height * 0.09,
+          speed: 0.34,
+          phase: 2.3,
+          amp1: 56,
+          amp2: 22,
+          amp3: 9,
+          freq1: 1.05,
+          freq2: 2.05,
+          freq3: 3.7,
+          pullScale: 0.38,
+          lineWidth: 1.15,
+          color: isDark
+            ? `rgba(218, 191, 255, ${(0.3 * waveAlpha).toFixed(3)})`
+            : `rgba(162, 138, 224, ${(0.32 * waveAlpha).toFixed(3)})`,
+          midColor: isDark
+            ? `rgba(218, 191, 255, ${(0.18 * waveAlpha).toFixed(3)})`
+            : `rgba(195, 168, 245, ${(0.22 * waveAlpha).toFixed(3)})`,
+        },
+        {
+          // Tertiary olive / forest thread weaving gently across
+          yOffset: -30,
+          slope: height * 0.07,
+          speed: 0.38,
+          phase: 4.2,
+          amp1: 44,
+          amp2: 24,
+          amp3: 10,
+          freq1: 1.38,
+          freq2: 2.6,
+          freq3: 4.5,
+          pullScale: 0.44,
+          lineWidth: 1.3,
+          color: isDark
+            ? `rgba(167, 201, 87, ${(0.36 * waveAlpha).toFixed(3)})`
+            : `rgba(106, 153, 78, ${(0.34 * waveAlpha).toFixed(3)})`,
+          midColor: isDark
+            ? `rgba(130, 172, 92, ${(0.22 * waveAlpha).toFixed(3)})`
+            : `rgba(138, 178, 86, ${(0.22 * waveAlpha).toFixed(3)})`,
+        },
+      ];
 
       ctx.save();
+      ctx.lineCap = 'round';
+      ctx.lineJoin = 'round';
 
-      // Subtle dashed oscilloscope baseline centered at waveY
-      ctx.beginPath();
-      ctx.setLineDash([4, 7]);
-      ctx.moveTo(width * 0.04, waveY);
-      ctx.lineTo(width * 0.96, waveY);
-      ctx.lineWidth = 1;
-      ctx.strokeStyle = isDark
-        ? `rgba(167, 201, 87, ${(0.16 * waveAlpha).toFixed(3)})`
-        : `rgba(106, 153, 78, ${(0.2 * waveAlpha).toFixed(3)})`;
-      ctx.stroke();
-      ctx.setLineDash([]);
+      for (const th of threads) {
+        const pts: Point[] = [];
+        for (let i = 0; i <= segments; i++) {
+          const u = i / segments;
+          // Subtle horizontal ripple from water current so threads never feel stiffly vertical-only
+          const dist = u - nx;
+          const absDist = Math.abs(dist);
+          const currentWeight = Math.exp(-Math.pow(absDist / 0.24, 2));
 
-      // CH2: Delicate Olive / Forest harmonic wave
-      ctx.beginPath();
-      for (let i = 0; i <= samples; i++) {
-        const u = i / samples;
-        const x = u * width;
-        const edgeFade = Math.sin(u * Math.PI);
-        const dist = Math.abs(u - nx);
-        const localEnvelope = 0.35 + 0.65 * Math.exp(-Math.pow(dist / 0.32, 2));
-        const amp = edgeFade * localEnvelope;
+          const xDrift =
+            Math.sin(u * Math.PI * 2.2 + tSec * th.speed + th.phase) * 14 +
+            flowVx * currentWeight * 1.1;
+          const x = u * width + xDrift;
 
-        const y =
-          waveY +
-          Math.sin(u * Math.PI * 5.2 - tSec * 1.35 - scrollPhase) * 18 * amp +
-          Math.sin(u * Math.PI * 12.0 - tSec * 2.1) * 4.5 * amp;
+          // Sweeping non-horizontal organic spline + slow water undulations
+          const spineY =
+            waveY +
+            th.yOffset +
+            (u - 0.5) * th.slope +
+            Math.sin(u * Math.PI * th.freq1 - tSec * th.speed + th.phase + scrollDrift) *
+              th.amp1 +
+            Math.cos(
+              u * Math.PI * th.freq2 + tSec * (th.speed * 0.72) + th.phase * 1.4 - scrollDrift * 0.8
+            ) *
+              th.amp2 +
+            Math.sin(u * Math.PI * th.freq3 - tSec * (th.speed * 1.45) + th.phase * 0.7) *
+              th.amp3;
 
-        if (i === 0) ctx.moveTo(x, y);
-        else ctx.lineTo(x, y);
-      }
-      ctx.lineWidth = 1.4;
-      ctx.strokeStyle = isDark
-        ? `rgba(167, 201, 87, ${(0.42 * waveAlpha).toFixed(3)})`
-        : `rgba(106, 153, 78, ${(0.44 * waveAlpha).toFixed(3)})`;
-      ctx.stroke();
+          // Gentle fluid wake bowing smoothly toward pointer & cursor drift
+          const pointerPull =
+            currentWeight * ((smoothPtrY - spineY) * th.pullScale + flowVy * 1.4);
 
-      // CH1: Soft-Lavender / Violet primary signal wave gravitating gently toward cursor
-      const pts: Point[] = [];
-      ctx.beginPath();
-      for (let i = 0; i <= samples; i++) {
-        const u = i / samples;
-        const x = u * width;
-        const edgeFade = Math.pow(Math.sin(u * Math.PI), 0.75);
-        const dist = Math.abs(u - nx);
-        const probeFocus = Math.exp(-Math.pow(dist / 0.24, 2));
-        const localAmp = edgeFade * (0.3 + 0.7 * probeFocus);
+          pts.push({
+            x,
+            y: spineY + pointerPull,
+          });
+        }
 
-        const primary =
-          Math.sin(u * Math.PI * 3.8 - tSec * 1.85 + scrollPhase * 1.3) * 24;
-        const harmonic =
-          Math.cos(u * Math.PI * 9.5 - tSec * 2.8) * 6.5;
-        const magneticPull =
-          Math.exp(-Math.pow(dist / 0.14, 2)) * ((smoothPtrY - waveY) * 0.42);
-
-        const y = waveY + (primary + harmonic) * localAmp + magneticPull;
-        pts.push({ x, y });
-        if (i === 0) ctx.moveTo(x, y);
-        else ctx.lineTo(x, y);
-      }
-      ctx.lineWidth = 1.85;
-      ctx.strokeStyle = isDark
-        ? `rgba(218, 191, 255, ${(0.58 * waveAlpha).toFixed(3)})`
-        : `rgba(144, 122, 214, ${(0.52 * waveAlpha).toFixed(3)})`;
-      ctx.stroke();
-
-      // Subtle translucent lavender fill ribbon under primary wave
-      if (pts.length > 1) {
-        const wash = ctx.createLinearGradient(0, waveY - 40, 0, waveY + 40);
-        wash.addColorStop(
-          0,
-          isDark
-            ? `rgba(218, 191, 255, ${(0.09 * waveAlpha).toFixed(3)})`
-            : `rgba(218, 191, 255, ${(0.19 * waveAlpha).toFixed(3)})`
-        );
-        wash.addColorStop(1, 'rgba(218, 191, 255, 0)');
-
+        // Smooth quadratic Bezier curve through midpoints for silk-like continuity
         ctx.beginPath();
-        ctx.moveTo(pts[0].x, waveY);
-        for (const p of pts) ctx.lineTo(p.x, p.y);
-        ctx.lineTo(pts[pts.length - 1].x, waveY);
-        ctx.closePath();
-        ctx.fillStyle = wash;
-        ctx.fill();
-      }
+        ctx.moveTo(pts[0].x, pts[0].y);
+        for (let i = 1; i < pts.length - 1; i++) {
+          const xc = (pts[i].x + pts[i + 1].x) * 0.5;
+          const yc = (pts[i].y + pts[i + 1].y) * 0.5;
+          ctx.quadraticCurveTo(pts[i].x, pts[i].y, xc, yc);
+        }
+        const last = pts[pts.length - 1];
+        ctx.lineTo(last.x, last.y);
 
-      // Whisper-quiet probe reticle aligned with pointer X on primary waveform
-      const sampleIdx = Math.max(
-        0,
-        Math.min(pts.length - 1, Math.round(nx * samples))
-      );
-      const sp = pts[sampleIdx];
-      if (sp) {
-        ctx.beginPath();
-        ctx.arc(sp.x, sp.y, 4, 0, Math.PI * 2);
-        ctx.fillStyle = isDark ? '#151715' : '#f2e8cf';
-        ctx.fill();
-        ctx.lineWidth = 1.4;
-        ctx.strokeStyle = isDark
-          ? `rgba(218, 191, 255, ${(0.78 * waveAlpha).toFixed(3)})`
-          : `rgba(144, 122, 214, ${(0.78 * waveAlpha).toFixed(3)})`;
+        // Edge-faded silk stroke gradient (fades seamlessly into canvas edges)
+        const strokeGrad = ctx.createLinearGradient(0, 0, width, 0);
+        strokeGrad.addColorStop(0, 'rgba(144, 122, 214, 0)');
+        strokeGrad.addColorStop(0.14, th.midColor);
+        strokeGrad.addColorStop(Math.max(0.2, Math.min(0.8, nx)), th.color);
+        strokeGrad.addColorStop(0.86, th.midColor);
+        strokeGrad.addColorStop(1, 'rgba(144, 122, 214, 0)');
+
+        ctx.lineWidth = th.lineWidth;
+        ctx.strokeStyle = strokeGrad;
         ctx.stroke();
       }
 
