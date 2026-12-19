@@ -31,9 +31,6 @@ interface LedDot {
 const GRID_STEP = 24;
 const GRID_OFFSET = 12;
 
-const PILL_OR_CARD_SELECTOR =
-  '[data-bento-card], [data-pill-box], nav, button, a, input, select, textarea, form';
-
 // Balanced full-viewport PCB traces covering margins and center bands seamlessly
 const TRACE_TEMPLATES: {
   coords: [number, number][];
@@ -289,26 +286,10 @@ export function CircuitBackground({ isDark }: CircuitBackgroundProps) {
       }
     };
 
-    // Pointer + hover-outside-pills anchored elastic thread state
-    let pointerX = width * 0.5;
-    let pointerY = height * 0.5;
+    // Pointer tracking for subtle PCB trace proximity sheen
+    let pointerX = -999;
+    let pointerY = -999;
     let pointerActive = false;
-    let hoveredOutsidePills = false;
-
-    let waveAlpha = 0;
-    let smoothPtrX = width * 0.5;
-    let smoothPtrY = height * 0.5;
-    let prevPtrX = width * 0.5;
-    let prevPtrY = height * 0.5;
-    let flowVx = 0;
-    let flowVy = 0;
-
-    const setWaveformAttr = (active: boolean) => {
-      const nextVal = active ? 'true' : 'false';
-      if (canvas.getAttribute('data-waveform-active') !== nextVal) {
-        canvas.setAttribute('data-waveform-active', nextVal);
-      }
-    };
 
     const resize = () => {
       width = window.innerWidth;
@@ -322,11 +303,13 @@ export function CircuitBackground({ isDark }: CircuitBackgroundProps) {
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       traces = buildTraces(width, tileHeight);
 
-      // Re-seed scattered micro-LEDs cleanly on viewport resize
       if (!prefersReduced) {
         const now = performance.now();
         ledDots = [];
-        const initialCount = Math.min(14, Math.max(6, Math.floor((width * height) / 95000)));
+        const initialCount = Math.min(
+          14,
+          Math.max(6, Math.floor((width * height) / 95000))
+        );
         for (let i = 0; i < initialCount; i++) {
           spawnLedDot(now, true);
         }
@@ -339,29 +322,17 @@ export function CircuitBackground({ isDark }: CircuitBackgroundProps) {
       pointerX = e.clientX;
       pointerY = e.clientY;
       pointerActive = true;
-
-      const el = document.elementFromPoint(
-        e.clientX,
-        e.clientY
-      ) as HTMLElement | null;
-      const insidePillOrCard = Boolean(el?.closest(PILL_OR_CARD_SELECTOR));
-      hoveredOutsidePills = !insidePillOrCard;
-      setWaveformAttr(hoveredOutsidePills && !prefersReduced);
     };
 
     const onPointerLeave = () => {
       pointerActive = false;
-      hoveredOutsidePills = false;
-      setWaveformAttr(false);
     };
 
     const drawMicroLeds = (nowMs: number) => {
       if (prefersReduced) return;
 
-      // Expire finished LEDs
       ledDots = ledDots.filter((d) => nowMs - d.bornAt < d.duration);
 
-      // Spawn random scattered micro-LEDs at organic intervals
       if (nowMs >= nextLedSpawnAt && ledDots.length < maxLeds) {
         spawnLedDot(nowMs, false);
         nextLedSpawnAt = nowMs + 115 + Math.random() * 85;
@@ -371,13 +342,11 @@ export function CircuitBackground({ isDark }: CircuitBackgroundProps) {
         const progress = (nowMs - led.bornAt) / led.duration;
         if (progress <= 0 || progress >= 1) continue;
 
-        // Crisp micro-LED warm-up and ~1s smooth fade-out
         const intensity = Math.pow(Math.sin(progress * Math.PI), 0.85);
         if (intensity < 0.02) continue;
 
         const isLavender = led.tone === 'lavender';
 
-        // Soft micro-LED radial halo
         const haloRadius = 6.5;
         const halo = ctx.createRadialGradient(
           led.x,
@@ -415,7 +384,6 @@ export function CircuitBackground({ isDark }: CircuitBackgroundProps) {
         ctx.fillStyle = halo;
         ctx.fill();
 
-        // Crisp illuminated micro-LED core aligned directly over the background dot
         ctx.beginPath();
         ctx.arc(led.x, led.y, 1.7, 0, Math.PI * 2);
         ctx.fillStyle = isDark
@@ -569,183 +537,6 @@ export function CircuitBackground({ isDark }: CircuitBackgroundProps) {
       }
     };
 
-    const drawBackgroundWaveform = (tSec: number, scrollOffset: number) => {
-      const targetAlpha =
-        !prefersReduced && !isCoarsePointer && hoveredOutsidePills ? 1 : 0;
-      waveAlpha += (targetAlpha - waveAlpha) * 0.068;
-
-      if (waveAlpha < 0.01) return;
-
-      // Smooth pointer tracking + hydrodynamic inertia for elastic middle stretch
-      const dx = pointerX - prevPtrX;
-      const dy = pointerY - prevPtrY;
-      prevPtrX = pointerX;
-      prevPtrY = pointerY;
-      flowVx = flowVx * 0.86 + Math.max(-32, Math.min(32, dx)) * 0.14;
-      flowVy = flowVy * 0.86 + Math.max(-32, Math.min(32, dy)) * 0.14;
-
-      smoothPtrX += (pointerX - smoothPtrX) * 0.09;
-      smoothPtrY += (pointerY - smoothPtrY) * 0.09;
-
-      // Stationary anchor coordinates pinned cleanly to opposite viewport edges
-      const marginX = Math.max(18, width * 0.024);
-      const startX = marginX;
-      const endX = width - marginX;
-      const spanX = Math.max(1, endX - startX);
-      const anchorLeftBaseY = height * 0.45;
-      const anchorRightBaseY = height * 0.55;
-
-      const nx = Math.max(0.08, Math.min(0.92, (smoothPtrX - startX) / spanX));
-      const scrollDrift = scrollOffset * 0.0024;
-      const segments = 96;
-
-      // Three interwoven silk/signal threads with fixed endpoints and freely flowing, elastic middles
-      const threads = [
-        {
-          anchorOffset: 0,
-          speed: 0.46,
-          phase: 0.5,
-          amp1: 38,
-          amp2: 20,
-          amp3: 9,
-          freq1: 1.4,
-          freq2: 2.5,
-          freq3: 4.2,
-          pullScale: 0.86,
-          lineWidth: 1.6,
-          strokeRgb: isDark ? '218, 191, 255' : '144, 122, 214',
-          peakAlpha: isDark ? 0.56 : 0.48,
-          baseAlpha: isDark ? 0.24 : 0.22,
-        },
-        {
-          anchorOffset: 16,
-          speed: 0.36,
-          phase: 2.4,
-          amp1: 44,
-          amp2: 18,
-          amp3: 8,
-          freq1: 1.15,
-          freq2: 2.1,
-          freq3: 3.8,
-          pullScale: 0.62,
-          lineWidth: 1.15,
-          strokeRgb: isDark ? '218, 191, 255' : '168, 144, 228',
-          peakAlpha: isDark ? 0.34 : 0.36,
-          baseAlpha: isDark ? 0.16 : 0.18,
-        },
-        {
-          anchorOffset: -16,
-          speed: 0.41,
-          phase: 4.3,
-          amp1: 34,
-          amp2: 19,
-          amp3: 9,
-          freq1: 1.55,
-          freq2: 2.75,
-          freq3: 4.6,
-          pullScale: 0.72,
-          lineWidth: 1.35,
-          strokeRgb: isDark ? '167, 201, 87' : '106, 153, 78',
-          peakAlpha: isDark ? 0.42 : 0.38,
-          baseAlpha: isDark ? 0.18 : 0.18,
-        },
-      ];
-
-      ctx.save();
-      ctx.lineCap = 'round';
-      ctx.lineJoin = 'round';
-
-      const padFill = isDark ? '#151715' : '#f2e8cf';
-
-      for (const th of threads) {
-        const startY = anchorLeftBaseY + th.anchorOffset;
-        const endY = anchorRightBaseY + th.anchorOffset;
-        const pts: Point[] = [];
-
-        for (let i = 0; i <= segments; i++) {
-          const u = i / segments;
-
-          // Linear chord between the two stationary endpoints
-          const chordX = startX + u * spanX;
-          const chordY = startY + u * (endY - startY);
-
-          // Strict pinned-string window: identically 0 at u=0 and u=1, freely floating across middle
-          const pinEnv = Math.pow(Math.sin(u * Math.PI), 1.25);
-
-          // Free-flowing underwater silk undulation across the middle
-          const waterY =
-            (Math.sin(u * Math.PI * th.freq1 - tSec * th.speed + th.phase + scrollDrift) *
-              th.amp1 +
-              Math.cos(
-                u * Math.PI * th.freq2 +
-                  tSec * (th.speed * 0.72) +
-                  th.phase * 1.3 -
-                  scrollDrift * 0.7
-              ) *
-                th.amp2 +
-              Math.sin(u * Math.PI * th.freq3 - tSec * (th.speed * 1.45) + th.phase * 0.6) *
-                th.amp3) *
-            pinEnv;
-
-          const waterX =
-            Math.sin(u * Math.PI * 2.1 + tSec * th.speed + th.phase) * 14 * pinEnv;
-
-          // Elastic stretch toward the cursor anywhere across the screen
-          const dist = Math.abs(u - nx);
-          const stretchBell = Math.exp(-Math.pow(dist / 0.36, 2)) * pinEnv;
-
-          const elasticY =
-            stretchBell * ((smoothPtrY - (chordY + waterY)) * th.pullScale + flowVy * 1.15);
-          const elasticX =
-            stretchBell * ((smoothPtrX - chordX) * (th.pullScale * 0.14) + flowVx * 0.9);
-
-          pts.push({
-            x: chordX + waterX + elasticX,
-            y: chordY + waterY + elasticY,
-          });
-        }
-
-        // Smooth quadratic Bezier curve starting & ending strictly at stationary anchor points
-        ctx.beginPath();
-        ctx.moveTo(pts[0].x, pts[0].y);
-        for (let i = 1; i < pts.length - 1; i++) {
-          const xc = (pts[i].x + pts[i + 1].x) * 0.5;
-          const yc = (pts[i].y + pts[i + 1].y) * 0.5;
-          ctx.quadraticCurveTo(pts[i].x, pts[i].y, xc, yc);
-        }
-        const last = pts[pts.length - 1];
-        ctx.lineTo(last.x, last.y);
-
-        const grad = ctx.createLinearGradient(startX, startY, endX, endY);
-        grad.addColorStop(0, `rgba(${th.strokeRgb}, ${(th.baseAlpha * waveAlpha).toFixed(3)})`);
-        grad.addColorStop(
-          Math.max(0.12, Math.min(0.88, nx)),
-          `rgba(${th.strokeRgb}, ${(th.peakAlpha * waveAlpha).toFixed(3)})`
-        );
-        grad.addColorStop(1, `rgba(${th.strokeRgb}, ${(th.baseAlpha * waveAlpha).toFixed(3)})`);
-
-        ctx.lineWidth = th.lineWidth;
-        ctx.strokeStyle = grad;
-        ctx.stroke();
-
-        // Subtle stationary PCB anchor terminal pads at fixed start and end points
-        for (const anchor of [
-          { x: startX, y: startY },
-          { x: endX, y: endY },
-        ]) {
-          ctx.beginPath();
-          ctx.arc(anchor.x, anchor.y, 2.8, 0, Math.PI * 2);
-          ctx.fillStyle = padFill;
-          ctx.fill();
-          ctx.lineWidth = 1.1;
-          ctx.strokeStyle = `rgba(${th.strokeRgb}, ${(0.55 * waveAlpha).toFixed(3)})`;
-          ctx.stroke();
-        }
-      }
-
-      ctx.restore();
-    };
-
     const draw = (timeMs: number) => {
       ctx.clearRect(0, 0, width, height);
       const tSec = timeMs * 0.001;
@@ -772,9 +563,6 @@ export function CircuitBackground({ isDark }: CircuitBackgroundProps) {
         viaStroke,
         viaFill
       );
-
-      // 3. Anchored, elastic water-flowing telemetry threads on hover outside pill boxes
-      drawBackgroundWaveform(tSec, scrollY);
 
       if (!prefersReduced) {
         rafId = window.requestAnimationFrame(draw);
@@ -808,7 +596,6 @@ export function CircuitBackground({ isDark }: CircuitBackgroundProps) {
       <canvas
         ref={canvasRef}
         data-circuit-bg
-        data-waveform-active="false"
         data-leds-active="false"
         className="h-full w-full"
       />
