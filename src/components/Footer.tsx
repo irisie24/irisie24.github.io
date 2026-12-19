@@ -18,7 +18,7 @@ export function Footer() {
   };
 
   return (
-    <footer className="border-t border-ink/12 bg-cream-subtle/60 py-10 dark:border-cream/12 dark:bg-dark-surface/65">
+    <footer className="relative z-10 border-t border-ink/12 bg-cream-subtle/75 py-10 backdrop-blur-sm dark:border-cream/12 dark:bg-dark-surface/80">
       <div className="mx-auto flex max-w-6xl flex-col gap-6 px-5 sm:flex-row sm:items-center sm:justify-between sm:px-8">
         <div>
           <p className="font-serif text-base font-semibold text-ink dark:text-cream">
@@ -30,7 +30,10 @@ export function Footer() {
         </div>
 
         <div className="flex flex-wrap items-center gap-3 font-mono text-xs">
-          <div className="inline-flex items-center overflow-hidden rounded-full border border-ink/15 bg-cream dark:border-cream/15 dark:bg-dark-canvas">
+          <div
+            data-pill-box
+            className="inline-flex items-center overflow-hidden rounded-full border border-ink/15 bg-cream dark:border-cream/15 dark:bg-dark-canvas"
+          >
             <a
               href={`mailto:${CONTACT_INFO.email}`}
               className="inline-flex items-center gap-1.5 px-3 py-1.5 text-ink transition-colors hover:text-forest-ink dark:text-cream dark:hover:text-olive"

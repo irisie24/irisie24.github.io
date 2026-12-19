@@ -1,15 +1,12 @@
 import { useEffect, useRef, useState } from 'react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import { SKILL_CATEGORIES, type SkillCategoryId } from '../data/portfolio';
+import { SKILL_CATEGORIES } from '../data/portfolio';
 
 gsap.registerPlugin(ScrollTrigger);
 
-type FilterValue = 'all' | SkillCategoryId;
-
 export function Skills() {
   const sectionRef = useRef<HTMLElement | null>(null);
-  const [activeFilter, setActiveFilter] = useState<FilterValue>('all');
   const [selectedSkill, setSelectedSkill] = useState<{
     name: string;
     category: string;
@@ -20,11 +17,6 @@ export function Skills() {
     (sum, cat) => sum + cat.items.length,
     0
   );
-
-  const visibleCategories =
-    activeFilter === 'all'
-      ? SKILL_CATEGORIES
-      : SKILL_CATEGORIES.filter((cat) => cat.id === activeFilter);
 
   useEffect(() => {
     const prefersReduced = window.matchMedia(
@@ -87,72 +79,16 @@ export function Skills() {
           </div>
         </div>
 
-        {/* Category Filter Pill Bar */}
+        {/* Full 2x2 Interactive Skill Matrix */}
         <div
           data-skill-reveal
-          role="tablist"
-          aria-label="Filter technical skills by category"
-          className="mb-8 flex flex-wrap gap-2"
+          className="grid grid-cols-1 gap-5 md:grid-cols-2"
         >
-          <button
-            type="button"
-            role="tab"
-            aria-selected={activeFilter === 'all'}
-            onClick={() => {
-              setActiveFilter('all');
-              setSelectedSkill(null);
-            }}
-            className={`inline-flex items-center gap-2 rounded-full border px-4 py-2 text-xs font-semibold transition-all duration-200 sm:text-sm ${
-              activeFilter === 'all'
-                ? 'border-forest-deep bg-forest-deep text-cream dark:border-olive dark:bg-olive dark:text-dark-canvas'
-                : 'border-ink/15 bg-cream-elevated text-ink hover:border-forest hover:bg-olive/20 dark:border-cream/15 dark:bg-dark-surface dark:text-cream dark:hover:border-olive'
-            }`}
-          >
-            <span>All</span>
-            <span className="font-mono text-[11px] opacity-85">
-              {totalSkills}
-            </span>
-          </button>
-
-          {SKILL_CATEGORIES.map((category) => {
-            const isActive = activeFilter === category.id;
-            return (
-              <button
-                key={category.id}
-                type="button"
-                role="tab"
-                aria-selected={isActive}
-                onClick={() => {
-                  setActiveFilter(category.id);
-                  setSelectedSkill(null);
-                }}
-                className={`inline-flex items-center gap-2 rounded-full border px-4 py-2 text-xs font-semibold transition-all duration-200 sm:text-sm ${
-                  isActive
-                    ? 'border-forest-deep bg-forest-deep text-cream dark:border-olive dark:bg-olive dark:text-dark-canvas'
-                    : 'border-ink/15 bg-cream-elevated text-ink hover:border-violet hover:bg-lavender/25 dark:border-cream/15 dark:bg-dark-surface dark:text-cream dark:hover:border-lavender dark:hover:bg-violet/20'
-                }`}
-              >
-                <span>{category.label}</span>
-                <span className="font-mono text-[11px] opacity-85">
-                  {category.items.length}
-                </span>
-              </button>
-            );
-          })}
-        </div>
-
-        {/* Interactive Skill Matrix Grid */}
-        <div
-          data-skill-reveal
-          className={`grid grid-cols-1 gap-5 transition-all duration-300 ${
-            activeFilter === 'all' ? 'md:grid-cols-2' : 'md:grid-cols-1'
-          }`}
-        >
-          {visibleCategories.map((category) => (
+          {SKILL_CATEGORIES.map((category) => (
             <div
               key={category.id}
               data-bento-card
-              className="bento-card rounded-2xl border border-ink/12 bg-cream-elevated/85 p-6 shadow-card transition-all duration-300 dark:border-cream/12 dark:bg-dark-surface/90 dark:shadow-card-dark"
+              className="bento-card rounded-2xl border border-ink/12 bg-cream-elevated/88 p-6 shadow-card transition-all duration-300 dark:border-cream/12 dark:bg-dark-surface/92 dark:shadow-card-dark"
             >
               <div className="relative z-10">
                 <div className="mb-4 flex items-center justify-between border-b border-ink/10 pb-3 dark:border-cream/10">

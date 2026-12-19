@@ -265,7 +265,10 @@ export function Contact() {
             </p>
 
             {/* Email Copy Card */}
-            <div className="mt-7 rounded-2xl border border-ink/12 bg-cream-elevated/85 p-5 dark:border-cream/12 dark:bg-dark-surface/90">
+            <div
+              data-pill-box
+              className="mt-7 rounded-2xl border border-ink/12 bg-cream-elevated/88 p-5 backdrop-blur-sm dark:border-cream/12 dark:bg-dark-surface/92"
+            >
               <p className="font-mono text-[11px] uppercase tracking-wider text-ink-muted dark:text-dark-muted">
                 DIRECT EMAIL
               </p>

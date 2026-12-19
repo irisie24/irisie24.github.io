@@ -1,3 +1,4 @@
+import { CircuitBackground } from './components/CircuitBackground';
 import { Contact } from './components/Contact';
 import { Education } from './components/Education';
 import { Experience } from './components/Experience';
@@ -15,13 +16,16 @@ export function App() {
   const { scrollToSection } = useSmoothScroll();
 
   return (
-    <div className="min-h-screen bg-cream text-ink transition-colors duration-300 dark:bg-dark-canvas dark:text-cream">
+    <div className="relative min-h-screen bg-cream text-ink transition-colors duration-300 dark:bg-dark-canvas dark:text-cream">
       <a
         href="#main-content"
         className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-full focus:bg-forest-deep focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-cream"
       >
         Skip to content
       </a>
+
+      {/* Full-site fixed PCB circuitry + background hover waveform */}
+      <CircuitBackground isDark={isDark} />
 
       <SignalProbeCursor />
 
@@ -31,8 +35,8 @@ export function App() {
         onNavigate={scrollToSection}
       />
 
-      <main id="main-content">
-        <Hero isDark={isDark} onNavigate={scrollToSection} />
+      <main id="main-content" className="relative z-10">
+        <Hero onNavigate={scrollToSection} />
         <Experience />
         <Projects />
         <Skills />

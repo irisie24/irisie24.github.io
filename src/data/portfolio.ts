@@ -165,6 +165,16 @@ export const PROJECT_ITEMS: ProjectItem[] = [
       'Led ATMEGA328P schematic and circuit design with independent power rails, level-shifted logic protection, and a 12V power budget.',
       'Built MQ-2 gas and HC-SR04 ultrasonic firmware with real-time PWM obstacle avoidance, plus an IoT gateway using HC-05 Bluetooth relayed via a custom Qt C++ Android app to ThingSpeak.',
     ],
+    links: [
+      {
+        label: 'RoboPatrol',
+        href: 'https://github.com/irisie24/RoboPatrol',
+      },
+      {
+        label: 'RoboSensor',
+        href: 'https://github.com/irisie24/RoboSensor',
+      },
+    ],
   },
   {
     id: 'wearable-aqi',
