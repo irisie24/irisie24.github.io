@@ -46,8 +46,6 @@ export function Skills() {
   return (
     <section id="skills" ref={sectionRef} className="relative py-20 sm:py-24">
       <div className="mx-auto max-w-6xl px-5 sm:px-8">
-        <div className="schematic-rule mb-14" aria-hidden="true" />
-
         {/* Header */}
         <div
           data-skill-reveal

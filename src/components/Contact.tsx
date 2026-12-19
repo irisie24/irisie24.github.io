@@ -247,8 +247,6 @@ export function Contact() {
   return (
     <section id="contact" ref={sectionRef} className="relative py-20 sm:py-24">
       <div className="mx-auto max-w-6xl px-5 sm:px-8">
-        <div className="schematic-rule mb-14" aria-hidden="true" />
-
         <div className="grid grid-cols-1 gap-10 lg:grid-cols-12 lg:gap-12">
           {/* Left Column: Direct Details & Context */}
           <div data-contact-reveal className="lg:col-span-5">

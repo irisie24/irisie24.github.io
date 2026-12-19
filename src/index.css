@@ -122,19 +122,6 @@
   );
 }
 
-/* Subtle section hairline with PCB via-node center accent */
-.schematic-rule {
-  height: 1px;
-  background: linear-gradient(
-    90deg,
-    transparent 0%,
-    var(--border-subtle) 12%,
-    var(--border-strong) 50%,
-    var(--border-subtle) 88%,
-    transparent 100%
-  );
-}
-
 /* Desktop fine-pointer custom star-inside-ring cursor */
 @media (hover: hover) and (pointer: fine) {
   html.custom-star-cursor,

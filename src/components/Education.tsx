@@ -41,8 +41,6 @@ export function Education() {
       className="relative py-20 sm:py-24"
     >
       <div className="mx-auto max-w-6xl px-5 sm:px-8">
-        <div className="schematic-rule mb-14" aria-hidden="true" />
-
         <div className="mb-12 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
           <div>
             <p className="font-mono text-xs font-medium uppercase tracking-[0.18em] text-forest-ink dark:text-olive">
